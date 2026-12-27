@@ -92,14 +92,14 @@
         <hr>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table id="ordersTable" class="table table-striped table-hover align-middle datatable">
                 <thead class="table-dark">
                     <tr>
                         <th>Order ID</th>
                         <th>Order Date</th>
                         <th>Staff</th>
                         <th>Customer</th>
-                        <th>Actions</th>
+                        <th class="no-export no-sort">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -126,9 +126,6 @@
                         </td>
                     </tr>
                     <?php endforeach; ?>
-                    <?php if (!$orders): ?>
-                    <tr><td colspan="5" class="text-center">No orders found</td></tr>
-                    <?php endif; ?>
                 </tbody>
             </table>
         </div>

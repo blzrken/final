@@ -91,7 +91,7 @@
         <hr>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table id="customersTable" class="table table-striped table-hover align-middle datatable">
                 <thead class="table-dark">
                     <tr>
                         <th>Customer ID</th>
@@ -99,7 +99,7 @@
                         <th>Gender</th>
                         <th>Phone Number</th>
                         <th>Registered</th>
-                        <th>Actions</th>
+                        <th class="no-export no-sort">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -121,9 +121,6 @@
                         </td>
                     </tr>
                     <?php endforeach; ?>
-                    <?php if (!$customers): ?>
-                    <tr><td colspan="6" class="text-center">No customers found</td></tr>
-                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
