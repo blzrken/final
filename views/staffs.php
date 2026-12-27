@@ -3,7 +3,7 @@
 <div class="card shadow border-0 border-start border-5 border-primary mb-4">
     <div class="card-body">
         <h2 class="mb-1">Staffs</h2>
-        <p class="text-muted mb-0">Manage staff records</p>
+        <p class="text-muted mb-0">Manage staff records, passwords, and access roles</p>
     </div>
 </div>
 
@@ -31,25 +31,41 @@
                 <input type="hidden" name="original_staff_num" value="<?= e($astaff['fld_staff_num']) ?>">
             <?php endif; ?>
             <div class="row g-3">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label for="sid" class="form-label">Staff ID <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="staff_num" maxlength="255" pattern="[A-Za-z0-9_\-]+" id="sid" type="text" class="form-control" placeholder="Enter Staff ID" value="<?= e($astaff['fld_staff_num'] ?? '') ?>" required>
                     <div class="invalid-feedback">Please enter the staff ID.</div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label for="sname" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="staff_name" id="sname" type="text" class="form-control" placeholder="Enter Staff Name" value="<?= e($astaff['fld_staff_name'] ?? '') ?>" required>
                     <div class="invalid-feedback">Please enter the staff name.</div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label for="sphone" class="form-label">Phone Number <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="staff_phone" id="sphone" type="text" class="form-control" placeholder="Enter Phone Number" value="<?= e($astaff['fld_staff_phone'] ?? '') ?>" required>
                     <div class="invalid-feedback">Please enter the phone number.</div>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label for="staff_email" class="form-label">Email <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="staff_email" id="staff_email" type="email" class="form-control" placeholder="Enter Email Address" value="<?= e($astaff['fld_staff_email'] ?? '') ?>" required>
                     <div class="invalid-feedback">Please enter a valid email address.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="spassword" class="form-label">
+                        Password <?= isset($astaff) ? '' : '<span class="text-danger" aria-hidden="true">*</span>' ?>
+                    </label>
+                    <input name="staff_password" id="spassword" type="password" class="form-control" placeholder="<?= isset($astaff) ? 'Leave blank to keep current password' : 'Enter Password' ?>" <?= isset($astaff) ? '' : 'required' ?>>
+                    <div class="invalid-feedback">Please enter a password.</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="srole" class="form-label">Role <span class="text-danger" aria-hidden="true">*</span></label>
+                    <select name="staff_role" id="srole" class="form-select" required>
+                        <option value="">Select Role</option>
+                        <option value="Admin" <?= ($astaff['fld_staff_role'] ?? '') === 'Admin' ? 'selected' : '' ?>>Admin</option>
+                        <option value="Normal Staff" <?= ($astaff['fld_staff_role'] ?? '') === 'Normal Staff' ? 'selected' : '' ?>>Normal Staff</option>
+                    </select>
+                    <div class="invalid-feedback">Please select a role.</div>
                 </div>
             </div>
 
@@ -87,14 +103,15 @@
         <hr>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table id="staffsTable" class="table table-striped table-hover align-middle datatable">
                 <thead class="table-dark">
                     <tr>
                         <th>Staff ID</th>
                         <th>Name</th>
                         <th>Phone Number</th>
                         <th>Email</th>
-                        <th>Actions</th>
+                        <th>Role</th>
+                        <th class="no-export no-sort">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -104,6 +121,10 @@
                         <td><?= e($staff['fld_staff_name'] ?? '') ?></td>
                         <td><?= e($staff['fld_staff_phone'] ?? '') ?></td>
                         <td><?= e($staff['fld_staff_email'] ?? '') ?></td>
+                        <td>
+                            <?php $role = $staff['fld_staff_role'] ?? 'Normal Staff'; ?>
+                            <span class="badge <?= $role === 'Admin' ? 'bg-primary' : 'bg-secondary' ?>"><?= e($role) ?></span>
+                        </td>
                         <td>
                             <a href="<?= BASE_URL ?>staffcontroller/edit/<?= rawurlencode((string) $staff['fld_staff_num']) ?>" class="btn btn-sm btn-warning" aria-label="Edit staff">
                                 <i class="bi bi-pencil"></i>
@@ -115,9 +136,6 @@
                         </td>
                     </tr>
                     <?php endforeach; ?>
-                    <?php if (!$staffs): ?>
-                    <tr><td colspan="5" class="text-center">No staff found</td></tr>
-                    <?php endif; ?>
                 </tbody>
             </table>
         </div>

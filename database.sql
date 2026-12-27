@@ -60,22 +60,24 @@ INSERT INTO `tbl_customers_a223536` (`fld_customer_num`,`fld_customer_name`,`fld
 ('C010','Farah Hanim','Female','+60123456710','2023-05-27')
 ON DUPLICATE KEY UPDATE `fld_customer_name`=`fld_customer_name`;
 
--- 3. STAFFS TABLE
+-- 3. STAFFS TABLE (with MD5 password and Role)
 CREATE TABLE IF NOT EXISTS `tbl_staffs_a223536` (
   `fld_staff_num` varchar(255) NOT NULL,
   `fld_staff_name` varchar(255) DEFAULT NULL,
   `fld_staff_phone` varchar(255) DEFAULT NULL,
   `fld_staff_email` varchar(255) DEFAULT NULL,
+  `fld_staff_password` varchar(255) NOT NULL DEFAULT '',
+  `fld_staff_role` varchar(50) NOT NULL DEFAULT 'Normal Staff',
   PRIMARY KEY (`fld_staff_num`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO `tbl_staffs_a223536` (`fld_staff_num`,`fld_staff_name`,`fld_staff_phone`,`fld_staff_email`) VALUES
-('S001','Daniel Wong','+60123456801','daniel.wong@example.com'),
-('S002','Aminah Yusof','+60123456802','aminah.yusof@example.com'),
-('S003','Kumar Selvam','+60123456803','kumar.selvam@example.com'),
-('S004','Michelle Chia','+60123456804','michelle.chia@example.com'),
-('S005','Hafiz Rahman','+60123456805','hafiz.rahman@example.com')
-ON DUPLICATE KEY UPDATE `fld_staff_name`=`fld_staff_name`;
+INSERT INTO `tbl_staffs_a223536` (`fld_staff_num`,`fld_staff_name`,`fld_staff_phone`,`fld_staff_email`,`fld_staff_password`,`fld_staff_role`) VALUES
+('S001','Daniel Wong','+60123456801','daniel.wong@example.com',MD5('admin123'),'Admin'),
+('S002','Aminah Yusof','+60123456802','aminah.yusof@example.com',MD5('staff123'),'Normal Staff'),
+('S003','Kumar Selvam','+60123456803','kumar.selvam@example.com',MD5('staff123'),'Normal Staff'),
+('S004','Michelle Chia','+60123456804','michelle.chia@example.com',MD5('staff123'),'Normal Staff'),
+('S005','Hafiz Rahman','+60123456805','hafiz.rahman@example.com',MD5('staff123'),'Normal Staff')
+ON DUPLICATE KEY UPDATE `fld_staff_name`=VALUES(`fld_staff_name`);
 
 -- 4. ORDERS TABLE
 CREATE TABLE IF NOT EXISTS `tbl_orders_a223536` (
@@ -90,9 +92,9 @@ INSERT INTO `tbl_orders_a223536` (`fld_order_num`,`fld_order_date`,`fld_staff_nu
 (1,'2023-11-01','S001','C001'),
 (2,'2023-11-03','S002','C003'),
 (3,'2023-11-05','S003','C005'),
-(4,'2023-11-08','S004','C007'),
-(5,'2023-11-12','S005','C009')
-ON DUPLICATE KEY UPDATE `fld_order_date`=`fld_order_date`;
+(4,'2023-12-08','S004','C007'),
+(5,'2023-12-12','S005','C009')
+ON DUPLICATE KEY UPDATE `fld_order_date`=VALUES(`fld_order_date`);
 
 -- 5. ORDER DETAILS TABLE
 CREATE TABLE IF NOT EXISTS `tbl_orders_details_a223536` (
