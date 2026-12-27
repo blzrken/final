@@ -66,7 +66,7 @@ class DashboardController extends Controller {
             ],
         ];
 
-        $models = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
+        $models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
         $lastError = 'Gemini API could not generate analysis.';
 
         foreach ($models as $modelName) {
