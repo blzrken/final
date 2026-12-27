@@ -7,7 +7,7 @@ ob_start();
     <div class="card-body p-4">
         <div class="row align-items-center">
             <div class="col-lg-8">
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 mb-2">TTTM2113 Project Task 1</span>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 mb-2">TTTM2113 Project Task 3</span>
                 <h1 class="display-6 fw-bold mb-2">OmniRead Systems</h1>
                 <p class="lead text-muted mb-3">
                     Centralized back-office inventory, customer profiles, staff management, and sales order processing system for premium <strong>E-Readers &amp; Digital Paper Tablets</strong>.
