@@ -93,14 +93,15 @@ class ProductController extends Controller {
         $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
         $allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-        $finfo = function_exists('finfo_open') ? finfo_open(FILEINFO_MIME_TYPE) : false;
-        $mime = $finfo ? (string) finfo_file($finfo, $tmpPath) : '';
+        $finfo = function_exists('finfo_open') ? @finfo_open(FILEINFO_MIME_TYPE) : false;
+        $mime = $finfo ? (string) @finfo_file($finfo, $tmpPath) : '';
         if ($finfo) {
             finfo_close($finfo);
         }
         $imgInfo = is_uploaded_file($tmpPath) ? @getimagesize($tmpPath) : false;
+        $detectedMime = $mime !== '' ? $mime : (string) ($imgInfo['mime'] ?? '');
 
-        if (!in_array($ext, $allowedExt, true) || !in_array($mime, $allowedMime, true) || $imgInfo === false) {
+        if (!in_array($ext, $allowedExt, true) || !in_array($detectedMime, $allowedMime, true) || $imgInfo === false) {
             $this->flash('Invalid file upload: Only image files (JPG, JPEG, PNG, WEBP, GIF) are allowed. Non-image files are rejected.', 'danger');
             redirectTo($redirectRoute);
         }
