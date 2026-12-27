@@ -7,6 +7,19 @@
     </div>
 </div>
 
+<?php if (!empty($flash) && ($flash['context'] ?? '') === 'danger'): ?>
+<div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i><?= e($flash['message'] ?? '') ?>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+<?php endif; ?>
+
+<?php if (!isAdmin()): ?>
+<div class="alert alert-info shadow-sm" role="alert">
+    <i class="bi bi-info-circle-fill me-2"></i><strong>Read-Only Access (Normal Staff):</strong> You can view product listings and details. Creating, editing, or deleting products requires an Admin account.
+</div>
+<?php endif; ?>
+
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <!-- Form Header -->
@@ -25,7 +38,7 @@
 
         <hr>
 
-        <form action="<?= BASE_URL ?>productcontroller/<?= isset($aproduct) ? 'update' : 'save' ?>" method="post" class="needs-validation" novalidate>
+        <form action="<?= BASE_URL ?>productcontroller/<?= isset($aproduct) ? 'update' : 'save' ?>" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
             <?php if (isset($aproduct)): ?>
                 <input type="hidden" name="original_product_num" value="<?= e($aproduct['fld_product_num']) ?>">
@@ -86,8 +99,16 @@
                     <div class="invalid-feedback">Please enter a quantity (0 or more).</div>
                 </div>
                 <div class="col-md-3">
-                    <label for="product_image" class="form-label">Image</label>
-                    <input name="product_image" id="product_image" type="text" class="form-control" placeholder="Enter image filename" value="<?= e($aproduct['fld_product_image'] ?? '') ?>">
+                    <label for="product_image" class="form-label">Product Image</label>
+                    <input name="product_image" id="product_image" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif">
+                    <?php if (!empty($aproduct['fld_product_image'])): ?>
+                        <div class="form-text">
+                            Current: <a href="<?= BASE_URL ?>images/<?= rawurlencode((string) $aproduct['fld_product_image']) ?>" target="_blank"><?= e($aproduct['fld_product_image']) ?></a>
+                            (leave blank to keep existing)
+                        </div>
+                    <?php else: ?>
+                        <div class="form-text">JPG, PNG, WEBP, or GIF</div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -125,45 +146,54 @@
         <hr>
 
         <div class="table-responsive">
-            <table class="table table-striped table-hover">
+            <table id="productsTable" class="table table-striped table-hover align-middle datatable">
                 <thead class="table-dark">
                     <tr>
                         <th>Product ID</th>
+                        <th class="no-export no-sort">Image</th>
                         <th>Name</th>
                         <th>Price</th>
                         <th>Brand</th>
-                        <th>Actions</th>
+                        <th class="no-export no-sort">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($products as $product): ?>
                     <tr>
                         <td><?= e($product['fld_product_num'] ?? '') ?></td>
+                        <td>
+                            <?php if (!empty($product['fld_product_image'])): ?>
+                                <img src="<?= BASE_URL ?>images/<?= rawurlencode((string) $product['fld_product_image']) ?>" alt="<?= e($product['fld_product_name'] ?? 'Product') ?>" class="rounded border bg-white" style="width: 48px; height: 48px; object-fit: cover;">
+                            <?php else: ?>
+                                <span class="badge bg-secondary">No Image</span>
+                            <?php endif; ?>
+                        </td>
                         <td><?= e($product['fld_product_name'] ?? '') ?></td>
                         <td><?= money($product['fld_product_price']) ?></td>
                         <td><?= e($product['fld_product_brand'] ?? '') ?></td>
                         <td>
-                            <a href="<?= BASE_URL ?>productcontroller/edit/<?= rawurlencode((string) $product['fld_product_num']) ?>" class="btn btn-sm btn-warning" aria-label="Edit product">
-                                <i class="bi bi-pencil"></i>
+                            <a href="<?= BASE_URL ?>productcontroller/details/<?= rawurlencode((string) $product['fld_product_num']) ?>" class="btn btn-sm btn-secondary" title="Product Details" aria-label="Product Details">
+                                <i class="bi bi-eye"></i>
                             </a>
                             <a href="#" class="btn btn-sm btn-info text-white"
                                data-bs-toggle="modal"
                                data-bs-target="#imageModal"
                                data-image="<?= e($product['fld_product_image'] ?? '') ?>"
                                data-product="<?= e($product['fld_product_num'] ?? '') ?> - <?= e($product['fld_product_name'] ?? '') ?>"
+                               title="Preview image"
                                aria-label="Preview product image">
                                 <i class="bi bi-image"></i>
                             </a>
+                            <a href="<?= BASE_URL ?>productcontroller/edit/<?= rawurlencode((string) $product['fld_product_num']) ?>" class="btn btn-sm btn-warning" title="Edit product" aria-label="Edit product">
+                                <i class="bi bi-pencil"></i>
+                            </a>
                             <form action="<?= BASE_URL ?>productcontroller/delete/<?= rawurlencode((string) $product['fld_product_num']) ?>" method="post" class="d-inline" onsubmit="return confirm('Delete this product?');">
                                 <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
-                                <button type="submit" class="btn btn-sm btn-danger" aria-label="Delete product"><i class="bi bi-trash"></i></button>
+                                <button type="submit" class="btn btn-sm btn-danger" title="Delete product" aria-label="Delete product"><i class="bi bi-trash"></i></button>
                             </form>
                         </td>
                     </tr>
                     <?php endforeach; ?>
-                    <?php if (!$products): ?>
-                    <tr><td colspan="5" class="text-center">No products found</td></tr>
-                    <?php endif; ?>
                 </tbody>
             </table>
         </div>

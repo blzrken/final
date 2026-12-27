@@ -15,8 +15,18 @@ class ProductController extends Controller {
         ]);
     }
 
+    public function details($id) {
+        $aproduct = $this->model->readById($id);
+        if (!$aproduct) { abortRequest(404, 'Product not found.'); }
+        $this->view("productdetails", [
+            "aproduct" => $aproduct,
+        ]);
+    }
+
     public function save() {
-        $data = $this->formData();
+        $data = $this->formData('productcontroller');
+        $imageName = $this->handleImageUpload($data['product_num'], '', 'productcontroller');
+        $data['product_image'] = $imageName;
         $this->model->create($data);
         $this->flash('Product created successfully.', 'success');
         redirectTo('productcontroller');
@@ -33,7 +43,19 @@ class ProductController extends Controller {
     }
 
     public function update() {
-        $data = $this->formData() + $this->fields(['original_product_num']);
+        $original = $this->fields(['original_product_num'])['original_product_num'];
+        $existing = $this->model->readById($original);
+        if (!$existing) { abortRequest(404, 'Record not found.'); }
+
+        $redirectRoute = 'productcontroller/edit/' . rawurlencode($original);
+        $data = $this->formData($redirectRoute);
+        $data['original_product_num'] = $original;
+        $data['product_image'] = $this->handleImageUpload(
+            $data['product_num'],
+            (string) ($existing['fld_product_image'] ?? ''),
+            $redirectRoute
+        );
+
         $this->model->update($data);
         $this->flash('Product updated successfully.', 'success');
         redirectTo('productcontroller');
@@ -47,10 +69,67 @@ class ProductController extends Controller {
         redirectTo('productcontroller');
     }
 
-    private function formData() {
+    private function handleImageUpload($productNum, $existingImage, $redirectRoute) {
+        if (!isset($_FILES['product_image'])) {
+            return $existingImage;
+        }
+
+        $file = $_FILES['product_image'];
+        $error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            return $existingImage;
+        }
+
+        if ($error !== UPLOAD_ERR_OK) {
+            $this->flash('Upload error: Could not upload the product image (code ' . $error . ').', 'danger');
+            redirectTo($redirectRoute);
+        }
+
+        $tmpPath = (string) ($file['tmp_name'] ?? '');
+        $origName = (string) ($file['name'] ?? '');
+        $size = (int) ($file['size'] ?? 0);
+        $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        $allowedExt = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+        $allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+        $finfo = function_exists('finfo_open') ? finfo_open(FILEINFO_MIME_TYPE) : false;
+        $mime = $finfo ? (string) finfo_file($finfo, $tmpPath) : '';
+        if ($finfo) {
+            finfo_close($finfo);
+        }
+        $imgInfo = is_uploaded_file($tmpPath) ? @getimagesize($tmpPath) : false;
+
+        if (!in_array($ext, $allowedExt, true) || !in_array($mime, $allowedMime, true) || $imgInfo === false) {
+            $this->flash('Invalid file upload: Only image files (JPG, JPEG, PNG, WEBP, GIF) are allowed. Non-image files are rejected.', 'danger');
+            redirectTo($redirectRoute);
+        }
+
+        if ($size > 15 * 1024 * 1024) {
+            $this->flash('Image size must not exceed 15 MB.', 'danger');
+            redirectTo($redirectRoute);
+        }
+
+        $safeId = preg_replace('/[^A-Za-z0-9_-]/', '', $productNum);
+        $newFilename = ($safeId !== '' ? $safeId : 'product') . '_' . uniqid() . '.' . $ext;
+        $targetDir = __DIR__ . '/../images';
+        if (!is_dir($targetDir)) {
+            @mkdir($targetDir, 0775, true);
+        }
+
+        if (!move_uploaded_file($tmpPath, $targetDir . '/' . $newFilename)) {
+            $this->flash('Server error: Unable to store the uploaded image file in images/.', 'danger');
+            redirectTo($redirectRoute);
+        }
+
+        return $newFilename;
+    }
+
+    private function formData($redirectRoute) {
         $data = $this->fields(['product_num', 'product_name', 'product_price', 'product_brand', 'product_screen', 'product_storage', 'product_quantity']);
         if (!preg_match('/^[A-Za-z0-9_-]+$/D', $data['product_num'])) {
-            abortRequest(422, 'Use letters, numbers, underscores or hyphens in the ID.');
+            $this->flash('Use letters, numbers, underscores or hyphens in the Product ID.', 'danger');
+            redirectTo($redirectRoute);
         }
         if (!is_numeric($data['product_price']) || (float) $data['product_price'] < 0
             || (float) $data['product_price'] > 99999999
@@ -58,13 +137,9 @@ class ProductController extends Controller {
             || !in_array($data['product_brand'], ['Amazon Kindle', 'Kobo', 'reMarkable', 'Sony Reader', 'Barnes & Noble', 'PocketBook'], true)
             || !in_array($data['product_screen'], ['E-Ink Carta', 'E-Ink Kaleido', 'Canvas Paper Display'], true)
             || !in_array($data['product_storage'], ['8 GB', '16 GB', '32 GB', '64 GB'], true)) {
-            abortRequest(422, 'Check the product price, quantity and specifications.');
+            $this->flash('Please check the product price, quantity and specifications.', 'danger');
+            redirectTo($redirectRoute);
         }
-        $image = trim((string) ($_POST['product_image'] ?? ''));
-        if ($image !== '' && (!preg_match('/^[A-Za-z0-9_. -]+\.(?:jpe?g|png|webp)$/iD', $image) || strlen($image) > 255)) {
-            abortRequest(422, 'Enter a valid JPG, PNG or WebP image filename.');
-        }
-        $data['product_image'] = $image;
 
         return $data;
     }
