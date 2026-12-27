@@ -15,13 +15,15 @@ class OrderController extends Controller {
         $this->view("orders", [
             "orders" => $this->orderModel->readAll(),
             "customers" => $this->customerModel->readAll(),
-            "staffs" => $this->staffModel->readAll()
+            "staffs" => $this->staffModel->readAll(),
+            "flash" => $this->pullFlash(),
         ]);
     }
 
     public function save() {
         $data = $this->formData();
         $this->orderModel->create($data);
+        $this->flash('Order created successfully.', 'success');
         redirectTo('ordercontroller');
     }
 
@@ -32,13 +34,15 @@ class OrderController extends Controller {
             "aorder" => $order,
             "orders" => $this->orderModel->readAll(),
             "customers" => $this->customerModel->readAll(),
-            "staffs" => $this->staffModel->readAll()
+            "staffs" => $this->staffModel->readAll(),
+            "flash" => $this->pullFlash(),
         ]);
     }
 
     public function update() {
         $data = $this->formData() + $this->fields(['order_num']);
         $this->orderModel->update($data);
+        $this->flash('Order updated successfully.', 'success');
         redirectTo('ordercontroller');
     }
 
@@ -46,6 +50,7 @@ class OrderController extends Controller {
         $order = $this->orderModel->readById($id);
         if (!$order) { abortRequest(404, 'Record not found.'); }
         $this->orderModel->delete($id);
+        $this->flash('Order deleted successfully.', 'danger');
         redirectTo('ordercontroller');
     }
 

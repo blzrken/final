@@ -23,4 +23,17 @@ class Controller {
 
         return $data;
     }
+
+    protected function flash($message, $context = 'success') {
+        $_SESSION['flash'] = [
+            'message' => $message,
+            'context' => $context,
+        ];
+    }
+
+    protected function pullFlash() {
+        $flash = $_SESSION['flash'] ?? null;
+        unset($_SESSION['flash']);
+        return $flash;
+    }
 }

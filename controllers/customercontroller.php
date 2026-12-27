@@ -9,12 +9,16 @@ class CustomerController extends Controller {
 
     public function index() {
         $records = $this->model->readAll();
-        $this->view("customers", ["customers" => $records]);
+        $this->view("customers", [
+            "customers" => $records,
+            "flash" => $this->pullFlash(),
+        ]);
     }
 
     public function save() {
         $data = $this->formData();
         $this->model->create($data);
+        $this->flash('Customer created successfully.', 'success');
         redirectTo('customercontroller');
     }
 
@@ -23,13 +27,15 @@ class CustomerController extends Controller {
         if (!$acustomer) { abortRequest(404, 'Record not found.'); }
         $this->view("customers", [
             "acustomer" => $acustomer,
-            "customers" => $this->model->readAll()
+            "customers" => $this->model->readAll(),
+            "flash" => $this->pullFlash(),
         ]);
     }
 
     public function update() {
         $data = $this->formData() + $this->fields(['original_customer_num']);
         $this->model->update($data);
+        $this->flash('Customer updated successfully.', 'success');
         redirectTo('customercontroller');
     }
 
@@ -37,6 +43,7 @@ class CustomerController extends Controller {
         $acustomer = $this->model->readById($id);
         if (!$acustomer) { abortRequest(404, 'Record not found.'); }
         $this->model->delete($id);
+        $this->flash('Customer deleted successfully.', 'danger');
         redirectTo('customercontroller');
     }
 

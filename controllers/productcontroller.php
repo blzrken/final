@@ -9,12 +9,16 @@ class ProductController extends Controller {
 
     public function index() {
         $records = $this->model->readAll();
-        $this->view("products", ["products" => $records]);
+        $this->view("products", [
+            "products" => $records,
+            "flash" => $this->pullFlash(),
+        ]);
     }
 
     public function save() {
         $data = $this->formData();
         $this->model->create($data);
+        $this->flash('Product created successfully.', 'success');
         redirectTo('productcontroller');
     }
 
@@ -23,13 +27,15 @@ class ProductController extends Controller {
         if (!$aproduct) { abortRequest(404, 'Record not found.'); }
         $this->view("products", [
             "aproduct" => $aproduct,
-            "products" => $this->model->readAll()
+            "products" => $this->model->readAll(),
+            "flash" => $this->pullFlash(),
         ]);
     }
 
     public function update() {
         $data = $this->formData() + $this->fields(['original_product_num']);
         $this->model->update($data);
+        $this->flash('Product updated successfully.', 'success');
         redirectTo('productcontroller');
     }
 
@@ -37,6 +43,7 @@ class ProductController extends Controller {
         $aproduct = $this->model->readById($id);
         if (!$aproduct) { abortRequest(404, 'Record not found.'); }
         $this->model->delete($id);
+        $this->flash('Product deleted successfully.', 'danger');
         redirectTo('productcontroller');
     }
 

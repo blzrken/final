@@ -9,12 +9,16 @@ class StaffController extends Controller {
 
     public function index() {
         $records = $this->model->readAll();
-        $this->view("staffs", ["staffs" => $records]);
+        $this->view("staffs", [
+            "staffs" => $records,
+            "flash" => $this->pullFlash(),
+        ]);
     }
 
     public function save() {
         $data = $this->formData();
         $this->model->create($data);
+        $this->flash('Staff created successfully.', 'success');
         redirectTo('staffcontroller');
     }
 
@@ -23,13 +27,15 @@ class StaffController extends Controller {
         if (!$astaff) { abortRequest(404, 'Record not found.'); }
         $this->view("staffs", [
             "astaff" => $astaff,
-            "staffs" => $this->model->readAll()
+            "staffs" => $this->model->readAll(),
+            "flash" => $this->pullFlash(),
         ]);
     }
 
     public function update() {
         $data = $this->formData() + $this->fields(['original_staff_num']);
         $this->model->update($data);
+        $this->flash('Staff updated successfully.', 'success');
         redirectTo('staffcontroller');
     }
 
@@ -37,6 +43,7 @@ class StaffController extends Controller {
         $astaff = $this->model->readById($id);
         if (!$astaff) { abortRequest(404, 'Record not found.'); }
         $this->model->delete($id);
+        $this->flash('Staff deleted successfully.', 'danger');
         redirectTo('staffcontroller');
     }
 

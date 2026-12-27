@@ -21,6 +21,7 @@ class OrderDetailController extends Controller {
             || !$this->detailModel->create($data)) {
             abortRequest(404, 'Order not found.');
         }
+        $this->flash('Product added to order successfully.', 'success');
         $this->backToOrder($data['order_num']);
     }
 
@@ -36,12 +37,14 @@ class OrderDetailController extends Controller {
             abortRequest(404, 'Line item not found for this order.');
         }
         $this->detailModel->update($data);
+        $this->flash('Order detail updated successfully.', 'success');
         $this->backToOrder($detail['fld_order_num']);
     }
 
     public function delete($id) {
         $detail = $this->findDetail($id);
         $this->detailModel->delete($id);
+        $this->flash('Product removed from order successfully.', 'danger');
         $this->backToOrder($detail['fld_order_num']);
     }
 
@@ -63,6 +66,7 @@ class OrderDetailController extends Controller {
             'order' => $order,
             'details' => $this->detailModel->readByOrder($orderNum),
             'products' => $this->productModel->readAll(),
+            'flash' => $this->pullFlash(),
         ] + $extra);
     }
 
