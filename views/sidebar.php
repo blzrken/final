@@ -1,3 +1,4 @@
+<?php $authUser = currentUser(); ?>
 <div id="mySidebar" class="col-auto bg-dark text-white offcanvas-lg offcanvas-start">
   <div class="p-4">
     <a href="<?= BASE_URL ?>" class="navbar-brand">
@@ -12,16 +13,19 @@
           <i class="bi bi-house-fill me-2"></i> Home
         </a>
       </li>
+      <?php if (isAdmin()): ?>
       <li class="nav-item mb-3">
-        <a href="<?= BASE_URL ?>" class="text-decoration-none text-white">
+        <a href="<?= BASE_URL ?>dashboardcontroller" class="text-decoration-none text-white">
           <i class="bi bi-bar-chart-line-fill me-2"></i> Dashboard
         </a>
       </li>
+      <?php endif; ?>
       <li class="nav-item mb-3">
         <a href="<?= BASE_URL ?>productcontroller" class="text-decoration-none text-white">
           <i class="bi bi-tablet me-2"></i> Products
         </a>
       </li>
+      <?php if (isAdmin()): ?>
       <li class="nav-item mb-3">
         <a href="<?= BASE_URL ?>customercontroller" class="text-decoration-none text-white">
           <i class="bi bi-people-fill me-2"></i> Customers
@@ -32,6 +36,7 @@
           <i class="bi bi-person-badge-fill me-2"></i> Staffs
         </a>
       </li>
+      <?php endif; ?>
       <li class="nav-item mb-3">
         <a href="<?= BASE_URL ?>ordercontroller" class="text-decoration-none text-white">
           <i class="bi bi-cart-fill me-2"></i> Orders
@@ -45,13 +50,19 @@
           <i class="bi bi-person-fill text-white fs-4"></i>
         </div>
         <div class="d-inline-block align-middle ms-2 text-start">
-          <h6 class="mb-0 text-nowrap">Lutfil Hadi</h6>
-          <small class="text-white-50 text-nowrap d-block">a223536@siswa.ukm.my</small>
+          <h6 class="mb-0 text-nowrap"><?= e($authUser['fld_staff_name'] ?? 'Staff') ?></h6>
+          <small class="text-white-50 text-nowrap d-block"><?= e($authUser['fld_staff_email'] ?? '') ?></small>
+          <span class="badge <?= isAdmin() ? 'bg-primary' : 'bg-secondary' ?> mt-1"><?= e($authUser['fld_staff_role'] ?? 'Normal Staff') ?></span>
         </div>
       </a>
       <ul class="dropdown-menu dropdown-menu-end">
-        <li><a class="dropdown-item" href="<?= BASE_URL ?>">Logout</a></li>
+        <li><a class="dropdown-item text-danger" href="<?= BASE_URL ?>authcontroller/logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
       </ul>
+    </div>
+    <div class="mt-3">
+      <a href="<?= BASE_URL ?>authcontroller/logout" class="btn btn-outline-light btn-sm w-100">
+        <i class="bi bi-box-arrow-right me-1"></i> Logout
+      </a>
     </div>
   </div>
 </div>

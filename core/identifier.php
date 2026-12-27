@@ -1,6 +1,6 @@
 <?php
 
-$scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/pt2/index.php');
+$scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/final/index.php');
 define('BASE_URL', rtrim(dirname($scriptPath), '/.') . '/');
 
 function e($value) {
@@ -20,4 +20,32 @@ function abortRequest($status, $message) {
 function redirectTo($route) {
     header('Location: ' . BASE_URL . $route, true, 303);
     exit;
+}
+
+function currentUser() {
+    return $_SESSION['user'] ?? null;
+}
+
+function isAdmin() {
+    return (currentUser()['fld_staff_role'] ?? '') === 'Admin';
+}
+
+function canAccess($role, $controllerName, $action) {
+    if ($role === 'Admin') {
+        return true;
+    }
+
+    if ($role !== 'Normal Staff') {
+        return false;
+    }
+
+    if ($controllerName === 'productcontroller') {
+        return in_array($action, ['index', 'details'], true);
+    }
+
+    if ($controllerName === 'ordercontroller' || $controllerName === 'orderdetailcontroller') {
+        return true;
+    }
+
+    return false;
 }

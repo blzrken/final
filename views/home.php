@@ -7,13 +7,18 @@ ob_start();
     <div class="card-body p-4">
         <div class="row align-items-center">
             <div class="col-lg-8">
-                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 mb-2">TTTM2113 Project Task 3</span>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 mb-2">TTTM2113 Final Enhanced Project</span>
                 <h1 class="display-6 fw-bold mb-2">OmniRead Systems</h1>
                 <p class="lead text-muted mb-3">
-                    Centralized back-office inventory, customer profiles, staff management, and sales order processing system for premium <strong>E-Readers &amp; Digital Paper Tablets</strong>.
+                    Centralized back-office inventory, customer profiles, staff management, sales order processing, and AI analytics for premium <strong>E-Readers &amp; Digital Paper Tablets</strong>.
                 </p>
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="<?= BASE_URL ?>productcontroller" class="btn btn-primary">
+                    <?php if (isAdmin()): ?>
+                    <a href="<?= BASE_URL ?>dashboardcontroller" class="btn btn-primary">
+                        <i class="bi bi-bar-chart-line me-1"></i>AI Analytics Dashboard
+                    </a>
+                    <?php endif; ?>
+                    <a href="<?= BASE_URL ?>productcontroller" class="btn <?= isAdmin() ? 'btn-outline-primary' : 'btn-primary' ?>">
                         <i class="bi bi-tablet me-1"></i>Explore Products
                     </a>
                     <a href="<?= BASE_URL ?>ordercontroller" class="btn btn-outline-primary">
@@ -168,16 +173,29 @@ ob_start();
             </div>
             <div class="card-body p-3">
                 <div class="list-group list-group-flush">
+                    <?php if (isAdmin()): ?>
+                    <a href="<?= BASE_URL ?>dashboardcontroller" class="list-group-item list-group-item-action d-flex align-items-center py-3 border-0 rounded-2 mb-1">
+                        <div class="rounded-circle bg-danger bg-opacity-10 text-danger p-2 me-3">
+                            <i class="bi bi-bar-chart-line fs-5"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">AI Order Analytics Dashboard</div>
+                            <small class="text-muted">Monthly sales trend &amp; best-selling product insights</small>
+                        </div>
+                        <i class="bi bi-chevron-right text-muted"></i>
+                    </a>
+                    <?php endif; ?>
                     <a href="<?= BASE_URL ?>productcontroller" class="list-group-item list-group-item-action d-flex align-items-center py-3 border-0 rounded-2 mb-1">
                         <div class="rounded-circle bg-primary bg-opacity-10 text-primary p-2 me-3">
                             <i class="bi bi-tablet fs-5"></i>
                         </div>
                         <div class="flex-grow-1">
                             <div class="fw-semibold">Products Inventory</div>
-                            <small class="text-muted">Manage product IDs, screen types, storage &amp; prices</small>
+                            <small class="text-muted">Browse product IDs, images, screen types &amp; prices</small>
                         </div>
                         <i class="bi bi-chevron-right text-muted"></i>
                     </a>
+                    <?php if (isAdmin()): ?>
                     <a href="<?= BASE_URL ?>customercontroller" class="list-group-item list-group-item-action d-flex align-items-center py-3 border-0 rounded-2 mb-1">
                         <div class="rounded-circle bg-success bg-opacity-10 text-success p-2 me-3">
                             <i class="bi bi-people fs-5"></i>
@@ -194,10 +212,11 @@ ob_start();
                         </div>
                         <div class="flex-grow-1">
                             <div class="fw-semibold">Staff Administration</div>
-                            <small class="text-muted">Register staff accounts and employee details</small>
+                            <small class="text-muted">Register staff accounts, passwords, and roles</small>
                         </div>
                         <i class="bi bi-chevron-right text-muted"></i>
                     </a>
+                    <?php endif; ?>
                     <a href="<?= BASE_URL ?>ordercontroller" class="list-group-item list-group-item-action d-flex align-items-center py-3 border-0 rounded-2">
                         <div class="rounded-circle bg-warning bg-opacity-10 text-warning p-2 me-3">
                             <i class="bi bi-receipt fs-5"></i>
@@ -213,6 +232,12 @@ ob_start();
         </div>
     </div>
 </div>
+
+<?php
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+require __DIR__ . '/toast.php';
+?>
 
 <?php
 $content = ob_get_clean();
