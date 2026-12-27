@@ -13,7 +13,8 @@
         <div class="row g-0 align-items-center mb-3">
             <div class="col">
                 <h5 class="mb-0">
-                    <i class="bi bi-pencil-square text-primary me-2"></i> Customer Form
+                    <i class="bi bi-pencil-square text-primary me-2"></i>
+                    <?= isset($acustomer) ? 'Edit Customer' : 'Customer Form' ?>
                 </h5>
                 <small class="text-muted">Fill in the details of a customer</small>
             </div>
@@ -24,7 +25,7 @@
 
         <hr>
 
-        <form action="<?= BASE_URL ?>customercontroller/<?= isset($acustomer) ? 'update' : 'save' ?>" method="post">
+        <form action="<?= BASE_URL ?>customercontroller/<?= isset($acustomer) ? 'update' : 'save' ?>" method="post" class="needs-validation" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
             <?php if (isset($acustomer)): ?>
                 <input type="hidden" name="original_customer_num" value="<?= e($acustomer['fld_customer_num']) ?>">
@@ -33,10 +34,12 @@
                 <div class="col-md-3">
                     <label for="cid" class="form-label">Customer ID <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="customer_num" maxlength="255" pattern="[A-Za-z0-9_\-]+" id="cid" type="text" class="form-control" placeholder="Enter Customer ID" value="<?= e($acustomer['fld_customer_num'] ?? '') ?>" required>
+                    <div class="invalid-feedback">Please enter the customer ID.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="cname" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="customer_name" id="cname" type="text" class="form-control" placeholder="Enter Customer Name" value="<?= e($acustomer['fld_customer_name'] ?? '') ?>" required>
+                    <div class="invalid-feedback">Please enter the customer name.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="cgender" class="form-label">Gender <span class="text-danger" aria-hidden="true">*</span></label>
@@ -45,10 +48,12 @@
                         <option value="Male" <?= ($acustomer['fld_customer_gender'] ?? '') === 'Male' ? 'selected' : '' ?>>Male</option>
                         <option value="Female" <?= ($acustomer['fld_customer_gender'] ?? '') === 'Female' ? 'selected' : '' ?>>Female</option>
                     </select>
+                    <div class="invalid-feedback">Please select a gender.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="cphone" class="form-label">Phone Number <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="customer_phone" id="cphone" type="text" class="form-control" placeholder="Enter Phone Number" value="<?= e($acustomer['fld_customer_phone'] ?? '') ?>" required>
+                    <div class="invalid-feedback">Please enter the phone number.</div>
                 </div>
             </div>
 
@@ -124,6 +129,8 @@
         </div>
     </div>
 </div>
+
+<?php require __DIR__ . '/toast.php'; ?>
 
 <?php
 $content = ob_get_clean();

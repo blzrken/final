@@ -13,7 +13,8 @@
         <div class="row g-0 align-items-center mb-3">
             <div class="col">
                 <h5 class="mb-0">
-                    <i class="bi bi-pencil-square text-primary me-2"></i> Order Form
+                    <i class="bi bi-pencil-square text-primary me-2"></i>
+                    <?= isset($aorder) ? 'Edit Order' : 'Order Form' ?>
                 </h5>
                 <small class="text-muted">Fill in the details of an order</small>
             </div>
@@ -24,7 +25,7 @@
 
         <hr>
 
-        <form action="<?= BASE_URL ?>ordercontroller/<?= isset($aorder) ? 'update' : 'save' ?>" method="post">
+        <form action="<?= BASE_URL ?>ordercontroller/<?= isset($aorder) ? 'update' : 'save' ?>" method="post" class="needs-validation" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
             <?php if (isset($aorder)): ?>
                 <input type="hidden" name="order_num" value="<?= e($aorder['fld_order_num']) ?>">
@@ -33,6 +34,7 @@
                 <div class="col-md-4">
                     <label for="order_date" class="form-label">Order Date <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="order_date" id="order_date" type="date" class="form-control" value="<?= e($aorder['fld_order_date'] ?? date('Y-m-d')) ?>" required>
+                    <div class="invalid-feedback">Please select an order date.</div>
                 </div>
                 <div class="col-md-4">
                     <label for="customer" class="form-label">Customer <span class="text-danger" aria-hidden="true">*</span></label>
@@ -42,6 +44,7 @@
                             <option value="<?= e($customer['fld_customer_num']) ?>" <?= ($aorder['fld_customer_num'] ?? '') === $customer['fld_customer_num'] ? 'selected' : '' ?>><?= e($customer['fld_customer_num'] . ' - ' . $customer['fld_customer_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <div class="invalid-feedback">Please select a customer.</div>
                 </div>
                 <div class="col-md-4">
                     <label for="staff" class="form-label">Staff <span class="text-danger" aria-hidden="true">*</span></label>
@@ -51,6 +54,7 @@
                             <option value="<?= e($staff['fld_staff_num']) ?>" <?= ($aorder['fld_staff_num'] ?? '') === $staff['fld_staff_num'] ? 'selected' : '' ?>><?= e($staff['fld_staff_num'] . ' - ' . $staff['fld_staff_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <div class="invalid-feedback">Please select a staff member.</div>
                 </div>
             </div>
 
@@ -130,6 +134,8 @@
         </div>
     </div>
 </div>
+
+<?php require __DIR__ . '/toast.php'; ?>
 
 <?php
 $content = ob_get_clean();

@@ -13,7 +13,8 @@
         <div class="row g-0 align-items-center mb-3">
             <div class="col">
                 <h5 class="mb-0">
-                    <i class="bi bi-pencil-square text-primary me-2"></i> Product Form
+                    <i class="bi bi-pencil-square text-primary me-2"></i>
+                    <?= isset($aproduct) ? 'Edit Product' : 'Product Form' ?>
                 </h5>
                 <small class="text-muted">Fill in the details of a product</small>
             </div>
@@ -24,7 +25,7 @@
 
         <hr>
 
-        <form action="<?= BASE_URL ?>productcontroller/<?= isset($aproduct) ? 'update' : 'save' ?>" method="post">
+        <form action="<?= BASE_URL ?>productcontroller/<?= isset($aproduct) ? 'update' : 'save' ?>" method="post" class="needs-validation" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
             <?php if (isset($aproduct)): ?>
                 <input type="hidden" name="original_product_num" value="<?= e($aproduct['fld_product_num']) ?>">
@@ -33,14 +34,17 @@
                 <div class="col-md-3">
                     <label for="pid" class="form-label">Product ID <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="product_num" maxlength="255" pattern="[A-Za-z0-9_\-]+" id="pid" type="text" class="form-control" placeholder="Enter Product ID" value="<?= e($aproduct['fld_product_num'] ?? '') ?>" required>
+                    <div class="invalid-feedback">Please enter the product ID.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="name" class="form-label">Name <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="product_name" id="name" type="text" class="form-control" placeholder="Enter Product Name" value="<?= e($aproduct['fld_product_name'] ?? '') ?>" required>
+                    <div class="invalid-feedback">Please enter the product name.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="price" class="form-label">Price <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="product_price" id="price" type="number" class="form-control" placeholder="Enter Price" value="<?= e($aproduct['fld_product_price'] ?? '') ?>" required min="0" step="0.01">
+                    <div class="invalid-feedback">Please enter a valid price (0 or more).</div>
                 </div>
                 <div class="col-md-3">
                     <label for="brand" class="form-label">Brand <span class="text-danger" aria-hidden="true">*</span></label>
@@ -50,9 +54,10 @@
                         <option value="Kobo" <?= ($aproduct['fld_product_brand'] ?? '') === 'Kobo' ? 'selected' : '' ?>>Kobo</option>
                         <option value="reMarkable" <?= ($aproduct['fld_product_brand'] ?? '') === 'reMarkable' ? 'selected' : '' ?>>reMarkable</option>
                         <option value="Sony Reader" <?= ($aproduct['fld_product_brand'] ?? '') === 'Sony Reader' ? 'selected' : '' ?>>Sony Reader</option>
-                        <option value="Barnes &amp; Noble" <?= ($aproduct['fld_product_brand'] ?? '') === 'Barnes & Noble' ? 'selected' : '' ?>>Barnes & Noble</option>
+                        <option value="Barnes &amp; Noble" <?= ($aproduct['fld_product_brand'] ?? '') === 'Barnes & Noble' ? 'selected' : '' ?>>Barnes &amp; Noble</option>
                         <option value="PocketBook" <?= ($aproduct['fld_product_brand'] ?? '') === 'PocketBook' ? 'selected' : '' ?>>PocketBook</option>
                     </select>
+                    <div class="invalid-feedback">Please select a brand.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="product_screen" class="form-label">Screen Type <span class="text-danger" aria-hidden="true">*</span></label>
@@ -62,6 +67,7 @@
                         <option value="E-Ink Kaleido" <?= ($aproduct['fld_product_screen_type'] ?? '') === 'E-Ink Kaleido' ? 'selected' : '' ?>>E-Ink Kaleido</option>
                         <option value="Canvas Paper Display" <?= ($aproduct['fld_product_screen_type'] ?? '') === 'Canvas Paper Display' ? 'selected' : '' ?>>Canvas Paper Display</option>
                     </select>
+                    <div class="invalid-feedback">Please select a screen type.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="product_storage" class="form-label">Storage Capacity <span class="text-danger" aria-hidden="true">*</span></label>
@@ -72,10 +78,12 @@
                         <option value="32 GB" <?= ($aproduct['fld_product_storage'] ?? '') === '32 GB' ? 'selected' : '' ?>>32 GB</option>
                         <option value="64 GB" <?= ($aproduct['fld_product_storage'] ?? '') === '64 GB' ? 'selected' : '' ?>>64 GB</option>
                     </select>
+                    <div class="invalid-feedback">Please select a storage capacity.</div>
                 </div>
                 <div class="col-md-3">
                     <label for="quantity" class="form-label">Quantity <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="product_quantity" id="quantity" type="number" class="form-control" placeholder="Enter Quantity" value="<?= e($aproduct['fld_product_quantity'] ?? '') ?>" required min="0">
+                    <div class="invalid-feedback">Please enter a quantity (0 or more).</div>
                 </div>
                 <div class="col-md-3">
                     <label for="product_image" class="form-label">Image</label>
@@ -138,11 +146,14 @@
                             <a href="<?= BASE_URL ?>productcontroller/edit/<?= rawurlencode((string) $product['fld_product_num']) ?>" class="btn btn-sm btn-warning" aria-label="Edit product">
                                 <i class="bi bi-pencil"></i>
                             </a>
-                            <?php if (!empty($product['fld_product_image'])): ?>
-                                <a href="<?= BASE_URL ?>images/<?= rawurlencode($product['fld_product_image']) ?>" class="btn btn-sm btn-info text-white" target="_blank" rel="noopener" aria-label="Preview product image">
-                                    <i class="bi bi-image"></i>
-                                </a>
-                            <?php endif; ?>
+                            <a href="#" class="btn btn-sm btn-info text-white"
+                               data-bs-toggle="modal"
+                               data-bs-target="#imageModal"
+                               data-image="<?= e($product['fld_product_image'] ?? '') ?>"
+                               data-product="<?= e($product['fld_product_num'] ?? '') ?> - <?= e($product['fld_product_name'] ?? '') ?>"
+                               aria-label="Preview product image">
+                                <i class="bi bi-image"></i>
+                            </a>
                             <form action="<?= BASE_URL ?>productcontroller/delete/<?= rawurlencode((string) $product['fld_product_num']) ?>" method="post" class="d-inline" onsubmit="return confirm('Delete this product?');">
                                 <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
                                 <button type="submit" class="btn btn-sm btn-danger" aria-label="Delete product"><i class="bi bi-trash"></i></button>
@@ -158,6 +169,56 @@
         </div>
     </div>
 </div>
+
+<!-- Product Image Modal -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">Product Image</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" alt="Product image" class="img-fluid rounded" style="max-height: 70vh;">
+                <p id="modalNoImage" class="text-muted d-none mt-3">No image available for this product.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const imageModal = document.getElementById('imageModal');
+    if (!imageModal) return;
+
+    imageModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const imageFile = button.getAttribute('data-image');
+        const productLabel = button.getAttribute('data-product');
+
+        const modalImage = document.getElementById('modalImage');
+        const modalNoImage = document.getElementById('modalNoImage');
+        const modalTitle = document.getElementById('imageModalLabel');
+
+        modalTitle.textContent = productLabel || 'Product Image';
+
+        if (imageFile && imageFile.trim() !== '') {
+            modalImage.src = '<?= BASE_URL ?>images/' + encodeURIComponent(imageFile.trim());
+            modalImage.classList.remove('d-none');
+            modalNoImage.classList.add('d-none');
+        } else {
+            modalImage.src = '';
+            modalImage.classList.add('d-none');
+            modalNoImage.classList.remove('d-none');
+        }
+    });
+});
+</script>
+
+<?php require __DIR__ . '/toast.php'; ?>
 
 <?php
 $content = ob_get_clean();

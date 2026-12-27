@@ -26,7 +26,7 @@ ob_start();
     <div class="card-body">
         <h5 class="mb-3"><i class="bi bi-cart-plus text-primary me-2"></i><?= isset($adetail) ? 'Edit Product' : 'Add Product' ?></h5>
         <hr>
-        <form action="<?= BASE_URL ?>orderdetailcontroller/<?= isset($adetail) ? 'update' : 'save' ?>" method="post">
+        <form action="<?= BASE_URL ?>orderdetailcontroller/<?= isset($adetail) ? 'update' : 'save' ?>" method="post" class="needs-validation" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($_SESSION['csrf_token']) ?>">
             <?php if (isset($adetail)): ?>
                 <input type="hidden" name="detail_num" value="<?= e($adetail['fld_order_detail_num']) ?>">
@@ -43,10 +43,12 @@ ob_start();
                             </option>
                         <?php endforeach; ?>
                     </select>
+                    <div class="invalid-feedback">Please select a product.</div>
                 </div>
                 <div class="col-md-4">
                     <label for="quantity" class="form-label">Quantity <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="quantity" id="quantity" type="number" class="form-control" min="1" value="<?= e($adetail['fld_order_detail_quantity'] ?? 1) ?>" required>
+                    <div class="invalid-feedback">Please enter a quantity (1 or more).</div>
                 </div>
             </div>
             <div class="mt-3">Line total <output id="line-total" for="product_num quantity">RM 0.00</output></div>
@@ -128,6 +130,8 @@ product.addEventListener('change', updateLineTotal);
 quantity.addEventListener('input', updateLineTotal);
 updateLineTotal();
 </script>
+
+<?php require __DIR__ . '/toast.php'; ?>
 
 <?php
 $content = ob_get_clean();
